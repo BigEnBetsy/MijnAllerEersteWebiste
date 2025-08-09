@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8" />
+<title>Chaotische Jumpscare met Zwevende Afbeeldingen</title>
+<style>
+  body, html {
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    position: relative;
+    background: black;
+  }
+  #startButton, #knop, #stopButton {
+    position: absolute;
+    padding: 10px 20px;
+    cursor: pointer;
+    font-size: 16px;
+    user-select: none;
+  }
+  #startButton {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  }
+  #knop {
+    display: none;
+    top: 20px;
+    left: 20px;
+  }
+  #stopButton {
+    display: none;
+    top: 20px;
+    right: 20px;
+    z-index: 1200;
+  }
+  #jumpscare {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: black;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+    overflow: visible;
+  }
+  #jumpscare img.chaos {
+    position: absolute;
+    max-width: 150px;
+    max-height: 150px;
+    user-select: none;
+    pointer-events: none;
+  }
+  /* Extra zwevende afbeeldingen */
+  #floating-container {
+    pointer-events: none;
+    position: fixed;
+    top: 0; left: 0; width: 100%; height: 100%;
+    overflow: visible;
+    z-index: 1100; /* boven jumpscare */
+    display: none;
+  }
+  #floating-container img {
+    position: absolute;
+    max-width: 120px;
+    max-height: 120px;
+    user-select: none;
+    opacity: 0.7;
+    will-change: transform, left, top;
+  }
+  /* Melding styling */
+  #message {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(255,255,255,0.9);
+    color: black;
+    padding: 20px 30px;
+    border-radius: 8px;
+    font-size: 18px;
+    z-index: 2000;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+
+<button id="startButton">Start</button>
+<button id="knop">Klik mij niet!</button>
+<button id="stopButton">Stop</button>
+
+<div id="jumpscare"></div>
+
+<div id="floating-container">
+  <img id="float1" src="jongen_kaal_gemaakt.png" alt="Extra1" />
+  <img id="float2" src="flag-of-sumka-6fb859-1024.png" alt="Extra2" />
+</div>
+
+<div id="message">De stopknop is alleen ter versiering!</div>
+
+<audio id="scareSound" src="Rupertgamingboy charging neck hurts (Nigga)-[AudioTrimmer.com].mp3" preload="auto"></audio>
+
+<script>
+  const startButton = document.getElementById('startButton');
+  const knop = document.getElementById('knop');
+  const jumpscare = document.getElementById('jumpscare');
+  const scareSound = document.getElementById('scareSound');
+  const floatingContainer = document.getElementById('floating-container');
+  const float1 = document.getElementById('float1');
+  const float2 = document.getElementById('float2');
+  const stopButton = document.getElementById('stopButton');
+  const message = document.getElementById('message');
+
+  let jumpCount = 0;
+  let animationInterval;
+  let floatAnimationFrame;
+  const imageSrc = "nigga.webp";
+
+  // Hulpfuncties
+  function randomFloat(min, max) {
+    return Math.random() * (max - min) + min;
+  }
+  function randomInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+
+  // Variabelen voor langzame zweefbeweging
+  let floatAngle1 = 0;
+  let floatAngle2 = 180; // anders beginnen ze uit fase
+
+  function animateFloating() {
+    const radiusX = window.innerWidth / 3;
+    const radiusY = window.innerHeight / 3;
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
+    // Float1: iets sneller
+    floatAngle1 += 0.01;
+    const x1 = centerX + radiusX * Math.cos(floatAngle1);
+    const y1 = centerY + radiusY * Math.sin(floatAngle1);
+    float1.style.left = (x1 - float1.width / 2) + 'px';
+    float1.style.top = (y1 - float1.height / 2) + 'px';
+    float1.style.transform = `rotate(${floatAngle1 * 30}deg) scale(1.1)`;
+
+    // Float2: iets trager
+    floatAngle2 += 0.007;
+    const x2 = centerX + radiusX * Math.cos(floatAngle2);
+    const y2 = centerY + radiusY * Math.sin(floatAngle2);
+    float2.style.left = (x2 - float2.width / 2) + 'px';
+    float2.style.top = (y2 - float2.height / 2) + 'px';
+    float2.style.transform = `rotate(${-floatAngle2 * 25}deg) scale(0.9)`;
+
+    floatAnimationFrame = requestAnimationFrame(animateFloating);
+  }
+
+  startButton.addEventListener('click', () => {
+    startButton.style.display = 'none';
+    knop.style.display = 'block';
+  });
+
+  knop.addEventListener('mouseover', () => {
+    jumpCount++;
+    if (jumpCount >= 3) {
+      knop.style.display = 'none';
+      jumpscare.style.display = 'flex';
+      floatingContainer.style.display = 'block';
+      stopButton.style.display = 'block';
+
+      scareSound.currentTime = 0;
+      scareSound.play().catch(() => {
+        // fallback, probeer afspelen opnieuw na klik
+        document.body.addEventListener('click', () => scareSound.play());
+      });
+
+      // Maak 10 chaotische afbeeldingen
+      jumpscare.innerHTML = '';
+      for (let i = 0; i < 10; i++) {
+        const img = document.createElement('img');
+        img.src = imageSrc;
+        img.classList.add('chaos');
+        img.style.left = randomInt(0, window.innerWidth - 150) + 'px';
+        img.style.top = randomInt(0, window.innerHeight - 150) + 'px';
+        jumpscare.appendChild(img);
+      }
+
+      // Start chaotische animatie
+      animationInterval = setInterval(() => {
+        const images = jumpscare.querySelectorAll('img.chaos');
+        images.forEach(img => {
+          img.style.opacity = randomFloat(0.3, 1).toFixed(2);
+          const rotate = randomInt(-180, 180);
+          const scale = randomFloat(0.5, 2.5).toFixed(2);
+          const left = randomInt(0, window.innerWidth - img.width);
+          const top = randomInt(0, window.innerHeight - img.height);
+
+          img.style.transform = `rotate(${rotate}deg) scale(${scale})`;
+          img.style.left = left + 'px';
+          img.style.top = top + 'px';
+        });
+
+        // Achtergrondkleur random wissel
+        const r = randomInt(0,255);
+        const g = randomInt(0,255);
+        const b = randomInt(0,255);
+        jumpscare.style.backgroundColor = `rgb(${r},${g},${b})`;
+
+      }, 100);
+
+      // Start zweefanimatie
+      animateFloating();
+
+    } else {
+      const maxX = window.innerWidth - knop.offsetWidth;
+      const maxY = window.innerHeight - knop.offsetHeight;
+      const randomX = Math.floor(Math.random() * maxX);
+      const randomY = Math.floor(Math.random() * maxY);
+      knop.style.left = randomX + 'px';
+      knop.style.top = randomY + 'px';
+    }
+  });
+
+  stopButton.addEventListener('click', () => {
+    // Stoppen niet toestaan: toon melding in plaats daarvan
+    message.style.display = 'block';
+
+    // Verberg de melding na 3 seconden
+    setTimeout(() => {
+      message.style.display = 'none';
+    }, 3000);
+  });
+</script>
+
+</body>
+</html>
